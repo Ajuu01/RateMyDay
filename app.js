@@ -36,21 +36,58 @@ app.post('/note',async (req,res)=>{
 })
 
 app.get('/note',async(req,res)=>{
-    const notes=await Note.find()
+    const notes=await Note.find();
     res.status(200).json({
         message:"Note fetched successfully",
-        fnotes:notes.map(note=>({
-            date:dayjs(note.date).format("YYYY/MM/DD"),
-            rating:note.rating,
-            mood:note.mood,
-            bestThing:note.bestThing,
-            worstThing:note.worstThing,
-            notes:note.notes,
-            createdAt:dayjs(note.createdAt).format("HH:mm:ss")
-        }))
+        data:notes,
     })
 })
 
+
+
+app.get('/note/:id',async(req,res)=>{
+    const id=req.params.id
+    const note=await Note.findById(id)
+    if(!note){
+        return res.status(400).json({
+            message:"No such notes found"
+        })
+    }
+    console.log(dayjs(note.date).format("YYYY/MM/DD"))
+    res.status(200).json({
+        message:"Fetched note successfuly",
+        data:note
+    })
+})
+
+app.delete('/note/:id',async(req,res)=>{
+    const id=req.params.id
+     const note=await Note.findByIdAndDelete(id)
+    
+    res.status(200).json({
+        message:"Note deleted successfuly",
+        // data:note
+    })
+})
+
+app.patch('/note/:id',async(req,res)=>{
+    const id=req.params.id
+    const {rating,mood,bestThing,worstThing,notes}=req.body
+
+    const note=await Note.findById(id)
+    await Note.findByIdAndUpdate(id,{
+        rating:rating,
+        mood:mood,
+        bestThing:bestThing,
+        worstThing:worstThing,
+        notes:notes
+    })
+    
+    res.status(200).json({
+        message:"Note updated successfuly",
+        // data:note
+    })
+})
 
 app.listen(process.env.PORT,(req,res)=>{
     console.log("RateMyDay has started")
